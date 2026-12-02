@@ -318,7 +318,7 @@ describe("Security, DOM, SVG, Embed, Dark-Mode & Tone Hygiene", () => {
 
     assert.equal(/<text\b/i.test(html), false, "HTML must not contain <text> inside <svg>");
     assert.match(css, /container:\s*arch-diagram\s*\/\s*inline-size/);
-    assert.match(css, /@container\s+arch-diagram\s*\(min-width:\s*880px\)/);
+    assert.match(css, /@container\s+arch-diagram\s*\(min-width:\s*960px\)/);
     assert.match(css, /--paper:\s*#1c1a17/);
     assert.match(css, /\[data-embed="1"\]\s+\.topbar/);
     assert.match(appJs, /aifocus:lab-height/);

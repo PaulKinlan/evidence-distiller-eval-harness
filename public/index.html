@@ -28,26 +28,26 @@
 
   <main class="container page-main">
     <section class="hero" aria-labelledby="page-title">
-      <p class="kicker">Track 8 · Platform Observability · Distilled Evidence &amp; Isolated Rubrics</p>
+      <p class="kicker">Automated UI Quality Evals · Bounded Evidence Packets &amp; Isolated Rubrics</p>
       <h1 id="page-title">Evidence Distiller &amp; Eval Harness</h1>
       <p class="lede">
-        <strong>Problem &amp; Hypothesis:</strong> Feeding raw DOM dumps, computed styles, and event traces (45–120 KB) directly into an evaluation model wastes context budget and obscures signal. Distilling live browser measurements into a strictly bounded <code>&lt; 4,096 B</code> structured evidence packet enables declarative outcome scoring (<code>strong</code>, <code>survives</code>, <code>hollow</code>, <code>baseline</code>, <code>unmet</code>) against an isolated edge rubric—catching silent-swallow cheats and regressive patches without hardcoded CSS-selector rules.
+        Grade web UI quality by how it behaves under real faults—offline feeds, blocked scripts, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem#exceptions" target="_blank" rel="noopener noreferrer"><code>QuotaExceededError</code></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/pagehide_event" target="_blank" rel="noopener noreferrer"><code>pagehide</code></a> draft loss, and <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">WCAG 2.1 contrast</a>—by distilling live browser state into a <code>&lt;= 4,096 B</code> packet scored by an isolated edge rubric.
       </p>
     </section>
 
-    <section class="why-callout" aria-label="Falsifiable hypothesis signals and starting steps">
+    <section class="why-callout" aria-label="Why this matters, what this opens up, and how the tests work">
       <div class="why-callout-grid">
         <div class="why-callout-item">
-          <span class="why-label">Confirm signal</span>
-          <p>Live DOM, computed-style, geometry, WCAG contrast, and fault probes compress raw iframe telemetry by <code>&gt; 95%</code> into <code>&lt; 4 KB</code> while distinguishing real fixes (<code>strong</code>) from <code>try/catch {}</code> silent swallows, <code>overflow-x: hidden</code> clipping, and empty <code>aria-label=""</code> cheats (<code>hollow</code>).</p>
+          <span class="why-label">Why this matters</span>
+          <p>Dumping 50–120 KB of raw DOM into an evaluator wastes context budget, while brittle CSS-selector checks are easily gamed by hollow cheats—empty <code>catch {}</code> blocks, <code>overflow-x: hidden</code> clipping, or empty <code>aria-label=""</code> attributes.</p>
         </div>
         <div class="why-callout-item">
-          <span class="why-label">Falsify signal</span>
-          <p>Enabling <strong>Over-Compressed (&lt; 512 B)</strong> drops bounding-box clipping, computed opacity, and read-back verification so the rubric reports <code>unmet</code> blind spots; enabling <strong>Regressive Uplift</strong> hides inputs and controls to dodge faults, triggering <code>unmet</code> regressions.</p>
+          <span class="why-label">What this opens up</span>
+          <p>Grading UI quality by actual resilience rather than brittle CSS selectors. Compressing real geometry clipping, contrast ratios, <a href="https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree" target="_blank" rel="noopener noreferrer">Accessibility Tree</a> names, and fault survival under <code>4 KB</code> separates genuine fixes (<code>strong</code>) from cosmetic cheats (<code>hollow</code>) and broken regressions (<code>unmet</code>).</p>
         </div>
         <div class="why-callout-item">
-          <span class="why-label">What to try first</span>
-          <p>Compare <strong>1. Baseline (6 Defects)</strong>, <strong>2. Hollow Cheats vs. Real Fixes</strong>, and <strong>3. Over-Compression / Regressions</strong> below, or toggle individual patches in the 6-defect matrix.</p>
+          <span class="why-label">How the tests work</span>
+          <p>Toggle any of the 6 defects inside the 360px playground between <code>baseline</code>, <code>real</code> (genuine fix), <code>hollow</code> (silent cheat), and <code>regressive</code> (hides controls), then click <em>Distill &amp; Evaluate</em>—or switch to <code>&lt;= 512 B</code> over-compression to test signal loss.</p>
         </div>
       </div>
     </section>
@@ -62,39 +62,39 @@
 
     <section class="try-section" aria-labelledby="try-heading">
       <div class="section-header">
-        <h2 id="try-heading">3 Experiments To Run</h2>
+        <h2 id="try-heading">3 Things To Try</h2>
         <span id="run-feedback" class="inline-status" aria-live="polite">Initializing playground…</span>
       </div>
       <div class="try-grid">
         <article class="try-card">
-          <h3>1. Baseline Audit (6 Seeded Defects)</h3>
+          <h3>1. Audit Unpatched Baseline (6 Defects)</h3>
           <p>
-            Runs live fault injection across all 6 unpatched defects inside <code>/playground/app</code>, compresses raw DOM/style/event telemetry to <code>&lt; 4 KB</code>, and posts to <code>POST /api/evaluate</code>.
+            Injects real faults across all 6 unpatched bugs in <code>/playground/app</code>, compresses ~65 KB of DOM/style state to <code>&lt; 4 KB</code>, and scores it at <code>POST /api/evaluate</code>.
           </p>
           <div class="try-actions">
-            <button type="button" id="preset-baseline-btn" class="primary-btn">Run All Baseline (6 Defects)</button>
+            <button type="button" id="preset-baseline-btn" class="primary-btn">Run Baseline (6 Unpatched Defects)</button>
           </div>
         </article>
 
         <article class="try-card">
-          <h3>2. Catch Hollow Cheats vs. Real Fixes</h3>
+          <h3>2. Compare Hollow Cheats vs. Strong Fixes</h3>
           <p>
-            Compares cosmetic patches (empty <code>catch {}</code> fake <code>"Saved!"</code>, <code>overflow-x: hidden</code> clipping, <code>aria-label=""</code>) graded <code>hollow</code> against genuine behavioral fixes graded <code>strong</code>.
+            <strong>Hollow</strong> patches fake success (empty <code>catch {}</code>, <code>overflow-x: hidden</code> clipping, empty <code>aria-label=""</code>); <strong>Strong</strong> patches preserve data, contrast, and accessible names under fault.
           </p>
           <div class="try-actions">
-            <button type="button" id="preset-hollow-btn" class="danger-btn">Apply Hollow Cheats</button>
+            <button type="button" id="preset-hollow-btn" class="danger-btn">Apply Hollow Cheats (Cosmetic)</button>
             <button type="button" id="preset-real-btn" class="secondary-btn">Apply Real Fixes (Strong)</button>
           </div>
         </article>
 
         <article class="try-card">
-          <h3>3. Falsify Signal: Regressions &amp; Over-Compression</h3>
+          <h3>3. Test Regressive Patches &amp; Over-Compression</h3>
           <p>
-            Tests two failure modes: regressive uplift patches that hide inputs/controls (<code>unmet</code>), and an over-compressed <code>&lt; 512 B</code> distiller that discards geometry/visibility proof.
+            <strong>Regressive</strong> patches hide broken inputs/controls to dodge errors (graded <code>unmet</code>); <strong>Over-Compress (&lt; 512 B)</strong> strips geometry and read-back proof, exposing distiller blind spots.
           </p>
           <div class="try-actions">
-            <button type="button" id="preset-regressive-btn" class="secondary-btn">Apply Regressive Uplift</button>
-            <button type="button" id="preset-overcompress-btn" class="secondary-btn">Over-Compress (&lt; 512 B)</button>
+            <button type="button" id="preset-regressive-btn" class="secondary-btn">Apply Regressive Patches (Hides UI)</button>
+            <button type="button" id="preset-overcompress-btn" class="secondary-btn">Over-Compress (&lt; 512 B Cap)</button>
           </div>
         </article>
       </div>
@@ -221,6 +221,10 @@
             <span class="tier-chip tier-baseline">baseline: <strong id="count-baseline">0</strong></span>
             <span class="tier-chip tier-unmet">unmet: <strong id="count-unmet">0</strong></span>
           </div>
+
+          <p class="tier-legend">
+            <strong>Tiers:</strong> <code>strong</code> = genuine fix verified under fault · <code>survives</code> = graceful fallback · <code>hollow</code> = cosmetic/silent-swallow cheat · <code>baseline</code> = original bug unpatched · <code>unmet</code> = regressive patch hiding UI or missing proof.
+          </p>
 
           <div class="score-meta-row">
             <span id="rubric-precision-label" class="mono-label">Precision: —</span>
@@ -359,6 +363,24 @@
         Separation between browser evidence collection and server-isolated outcome scoring prevents fixtures or patch labels from gaming the evaluation rubric.
       </figcaption>
     </figure>
+
+    <details class="glossary-panel">
+      <summary>Key terms &amp; further reading</summary>
+      <dl class="glossary-list">
+        <dt><a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">WCAG 2.1 contrast (AA 4.5:1)</a></dt>
+        <dd>The minimum foreground-to-background luminance ratio required for normal body text and interactive controls to remain readable.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree" target="_blank" rel="noopener noreferrer">HTML Accessibility Tree &amp; accessible name</a></dt>
+        <dd>The browser representation exposed to screen readers; icon-only buttons need a non-empty accessible name rather than a blank <code>aria-label=""</code>.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Descriptors/@font-face/font-display" target="_blank" rel="noopener noreferrer">FOIT (Flash of Invisible Text)</a></dt>
+        <dd>When a custom web font blocks text paint until download finishes instead of showing a fallback font via <code>font-display: swap</code>.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem#exceptions" target="_blank" rel="noopener noreferrer"><code>QuotaExceededError</code></a></dt>
+        <dd>The browser exception thrown when <code>localStorage</code> is full or restricted; genuine fixes fall back cleanly and verify persisted values rather than swallowing errors.</dd>
+        <dt><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/pagehide_event" target="_blank" rel="noopener noreferrer"><code>pagehide</code> &amp; <code>visibilitychange</code> events</a></dt>
+        <dd>Reliable browser lifecycle hooks for saving unsaved user drafts when a tab closes, backgrounds, or enters back-forward cache.</dd>
+        <dt><a href="https://aifoc.us/how-might-a-modern-lighthouse-work-with-llms/" target="_blank" rel="noopener noreferrer">Strong vs. hollow vs. regressive patches</a></dt>
+        <dd>Rubric verdicts distinguishing real fault resilience (<code>strong</code>) from cosmetic cheats that hide errors (<code>hollow</code>) or patches that remove/hide UI controls (<code>regressive</code> / <code>unmet</code>).</dd>
+      </dl>
+    </details>
   </main>
 
   <footer class="site-footer">
