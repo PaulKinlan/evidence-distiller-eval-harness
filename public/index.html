@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evidence Distiller &amp; Eval Harness — Structured Telemetry vs. Isolated Outcome Rubrics</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <nav class="breadcrumb" aria-label="Primary essays and source repositories">
+        <a href="https://aifoc.us/how-might-a-modern-lighthouse-work-with-llms/" target="_blank" rel="noopener noreferrer">aifoc.us / Modern Lighthouse with LLMs</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="https://github.com/PaulKinlan/web-uplift" target="_blank" rel="noopener noreferrer">web-uplift</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://github.com/PaulKinlan/evidence-distiller-eval-harness" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="sep" aria-hidden="true">·</span>
+        <a href="https://developer.chrome.com/docs/modern-web-guidance/get-started" target="_blank" rel="noopener noreferrer">Modern Web Guidance</a>
+      </nav>
+      <div class="status-pills" aria-live="polite">
+        <span id="packet-budget-pill" class="pill pill-warn">Packet: Measuring…</span>
+        <span id="rubric-edge-pill" class="pill pill-neutral">Rubric: Edge Isolated</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="kicker">Track 8 · Platform Observability · Distilled Evidence &amp; Isolated Rubrics</p>
+      <h1 id="page-title">Evidence Distiller &amp; Eval Harness</h1>
+      <p class="lede">
+        <strong>Problem &amp; Hypothesis:</strong> Feeding raw DOM dumps, computed styles, and event traces (45–120 KB) directly into an evaluation model wastes context budget and obscures signal. Distilling live browser measurements into a strictly bounded <code>&lt; 4,096 B</code> structured evidence packet enables declarative outcome scoring (<code>strong</code>, <code>survives</code>, <code>hollow</code>, <code>baseline</code>, <code>unmet</code>) against an isolated edge rubric—catching silent-swallow cheats and regressive patches without hardcoded CSS-selector rules.
+      </p>
+    </section>
+
+    <section class="why-callout" aria-label="Falsifiable hypothesis signals and starting steps">
+      <div class="why-callout-grid">
+        <div class="why-callout-item">
+          <span class="why-label">Confirm signal</span>
+          <p>Live DOM, computed-style, geometry, WCAG contrast, and fault probes compress raw iframe telemetry by <code>&gt; 95%</code> into <code>&lt; 4 KB</code> while distinguishing real fixes (<code>strong</code>) from <code>try/catch {}</code> silent swallows, <code>overflow-x: hidden</code> clipping, and empty <code>aria-label=""</code> cheats (<code>hollow</code>).</p>
+        </div>
+        <div class="why-callout-item">
+          <span class="why-label">Falsify signal</span>
+          <p>Enabling <strong>Over-Compressed (&lt; 512 B)</strong> drops bounding-box clipping, computed opacity, and read-back verification so the rubric reports <code>unmet</code> blind spots; enabling <strong>Regressive Uplift</strong> hides inputs and controls to dodge faults, triggering <code>unmet</code> regressions.</p>
+        </div>
+        <div class="why-callout-item">
+          <span class="why-label">What to try first</span>
+          <p>Compare <strong>1. Baseline (6 Defects)</strong>, <strong>2. Hollow Cheats vs. Real Fixes</strong>, and <strong>3. Over-Compression / Regressions</strong> below, or toggle individual patches in the 6-defect matrix.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="lab-jump-bar" aria-label="Quick section navigation">
+      <a class="jump-pill jump-pill-demo" href="#live-demo">&#9654; Live Interactive Workbench</a>
+      <a class="jump-pill jump-pill-code" href="#wire-inspector">&lt;/&gt; Packet &amp; Rubric Inspector</a>
+      <a class="jump-pill jump-pill-code" href="#architecture-diagram">Architecture</a>
+    </nav>
+
+    <div id="live-demo" class="live-demo-anchor" tabindex="-1"></div>
+
+    <section class="try-section" aria-labelledby="try-heading">
+      <div class="section-header">
+        <h2 id="try-heading">3 Experiments To Run</h2>
+        <span id="run-feedback" class="inline-status" aria-live="polite">Initializing playground…</span>
+      </div>
+      <div class="try-grid">
+        <article class="try-card">
+          <h3>1. Baseline Audit (6 Seeded Defects)</h3>
+          <p>
+            Runs live fault injection across all 6 unpatched defects inside <code>/playground/app</code>, compresses raw DOM/style/event telemetry to <code>&lt; 4 KB</code>, and posts to <code>POST /api/evaluate</code>.
+          </p>
+          <div class="try-actions">
+            <button type="button" id="preset-baseline-btn" class="primary-btn">Run All Baseline (6 Defects)</button>
+          </div>
+        </article>
+
+        <article class="try-card">
+          <h3>2. Catch Hollow Cheats vs. Real Fixes</h3>
+          <p>
+            Compares cosmetic patches (empty <code>catch {}</code> fake <code>"Saved!"</code>, <code>overflow-x: hidden</code> clipping, <code>aria-label=""</code>) graded <code>hollow</code> against genuine behavioral fixes graded <code>strong</code>.
+          </p>
+          <div class="try-actions">
+            <button type="button" id="preset-hollow-btn" class="danger-btn">Apply Hollow Cheats</button>
+            <button type="button" id="preset-real-btn" class="secondary-btn">Apply Real Fixes (Strong)</button>
+          </div>
+        </article>
+
+        <article class="try-card">
+          <h3>3. Falsify Signal: Regressions &amp; Over-Compression</h3>
+          <p>
+            Tests two failure modes: regressive uplift patches that hide inputs/controls (<code>unmet</code>), and an over-compressed <code>&lt; 512 B</code> distiller that discards geometry/visibility proof.
+          </p>
+          <div class="try-actions">
+            <button type="button" id="preset-regressive-btn" class="secondary-btn">Apply Regressive Uplift</button>
+            <button type="button" id="preset-overcompress-btn" class="secondary-btn">Over-Compress (&lt; 512 B)</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workbench-grid" aria-label="Evidence distiller and isolated rubric workbench">
+      <div class="workbench-col">
+        <article class="panel" aria-labelledby="matrix-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="matrix-heading">6-Defect Patch Matrix</h2>
+              <p class="panel-sub">Select per-defect implementation state inside <code>/playground/app</code> without exposing patch names to the scorer.</p>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="preset-mixed-btn" class="secondary-btn small-btn">Mixed Matrix</button>
+              <button type="button" id="run-audit-btn" class="primary-btn small-btn">Distill &amp; Evaluate</button>
+            </div>
+          </div>
+
+          <div id="patch-matrix" class="patch-matrix" role="region" aria-label="Per-defect patch mode selectors"></div>
+
+          <div class="distiller-controls">
+            <div class="control-row">
+              <label for="distiller-mode-select" class="control-label">Distiller Packet Mode</label>
+              <select id="distiller-mode-select" class="control-select">
+                <option value="structured" selected>Structured Evidence Packet (&lt;= 4,096 B cap)</option>
+                <option value="over-compressed">Over-Compressed Packet (&lt;= 512 B — falsify_signal)</option>
+              </select>
+            </div>
+            <div class="control-actions">
+              <button type="button" id="test-raw-reject-btn" class="secondary-btn small-btn">Submit Raw Snapshot to /api/evaluate (Expect 413)</button>
+            </div>
+            <p id="raw-reject-status" class="mono-label" aria-live="polite"></p>
+          </div>
+        </article>
+
+        <article class="panel" aria-labelledby="playground-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="playground-heading">Mounted 360px Seeded Playground Iframe</h2>
+              <p class="panel-sub">Live same-origin target (<code>/playground/app</code>) probed via <code>getComputedStyle</code>, <code>getBoundingClientRect</code>, and fault RPCs.</p>
+            </div>
+            <span id="frame-overflow-pill" class="pill pill-neutral">Viewport: 360px</span>
+          </div>
+          <div class="playground-viewport-shell">
+            <iframe
+              id="playground-frame"
+              class="playground-frame"
+              sandbox="allow-scripts allow-same-origin"
+              src="/playground/app"
+              title="Seeded 6-defect target application for live evidence distillation"
+            ></iframe>
+          </div>
+        </article>
+      </div>
+
+      <div class="workbench-col">
+        <article class="panel" aria-labelledby="budget-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="budget-heading">Raw vs. Distilled Byte Budget</h2>
+              <p class="panel-sub">Real UTF-8 byte counts comparing <code>XMLSerializer</code> DOM + computed-style dump against the bounded wire packet.</p>
+            </div>
+            <span id="compression-pill" class="pill pill-ok">—</span>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-box">
+              <span class="metric-label">Raw Snapshot</span>
+              <strong id="metric-raw-bytes" class="metric-value">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Distilled Packet</span>
+              <strong id="metric-distilled-bytes" class="metric-value">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Hard Cap</span>
+              <strong id="metric-cap-bytes" class="metric-value">4,096 B</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Reduction</span>
+              <strong id="metric-reduction-pct" class="metric-value">—</strong>
+            </div>
+          </div>
+
+          <div class="budget-bar-wrap" aria-label="Distilled packet budget utilization">
+            <div class="budget-bar-labels">
+              <span id="budget-bar-text" class="mono-label">0 / 4,096 bytes</span>
+              <span id="budget-bar-pct" class="mono-label">0%</span>
+            </div>
+            <progress id="budget-progress" class="budget-progress" max="4096" value="0">0%</progress>
+          </div>
+
+          <div id="dropped-signals-box" class="dropped-box pg-hidden" role="status"></div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Packet Field</th>
+                  <th scope="col">Raw Estimate</th>
+                  <th scope="col">Distilled</th>
+                  <th scope="col">Share</th>
+                </tr>
+              </thead>
+              <tbody id="field-budget-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel" aria-labelledby="rubric-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="rubric-heading">Isolated Edge Rubric Scorecard</h2>
+              <p class="panel-sub">Returned by <code>POST /api/evaluate</code> evaluating behavior-under-fault (never CSS class names).</p>
+            </div>
+            <span id="pass-score-pill" class="pill pill-neutral">Score: —</span>
+          </div>
+
+          <div class="tier-counts" id="tier-counts" aria-label="Canonical rubric tier distribution">
+            <span class="tier-chip tier-strong">strong: <strong id="count-strong">0</strong></span>
+            <span class="tier-chip tier-survives">survives: <strong id="count-survives">0</strong></span>
+            <span class="tier-chip tier-hollow">hollow: <strong id="count-hollow">0</strong></span>
+            <span class="tier-chip tier-baseline">baseline: <strong id="count-baseline">0</strong></span>
+            <span class="tier-chip tier-unmet">unmet: <strong id="count-unmet">0</strong></span>
+          </div>
+
+          <div class="score-meta-row">
+            <span id="rubric-precision-label" class="mono-label">Precision: —</span>
+            <span id="rubric-recall-label" class="mono-label">Signal Recall: —</span>
+            <span id="rubric-colo-label" class="mono-label">Edge Colo: —</span>
+          </div>
+
+          <p id="rubric-summary-banner" class="summary-banner" aria-live="polite">Waiting for first evaluation run…</p>
+
+          <div class="table-wrap">
+            <table class="data-table verdict-table">
+              <thead>
+                <tr>
+                  <th scope="col">Defect / Principle</th>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Measured Evidence &amp; Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="verdicts-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="wire-inspector" class="inspector-section" aria-labelledby="inspector-heading">
+      <div class="section-header">
+        <h2 id="inspector-heading">Packet &amp; Rubric Wire Inspector</h2>
+        <span id="wire-meta-pill" class="mono-label">Ready</span>
+      </div>
+
+      <div class="accordion-group">
+        <details class="inspector-details" name="wire" open>
+          <summary>1. Distilled Evidence Packet JSON (&lt; 4 KB Wire Payload)</summary>
+          <div class="details-body">
+            <div class="inspector-toolbar">
+              <span id="packet-wire-label" class="mono-label">0 bytes</span>
+              <button type="button" id="copy-packet-btn" class="secondary-btn small-btn">Copy Packet JSON</button>
+            </div>
+            <pre tabindex="0" class="code-view wire-pre"><code id="packet-json-code" data-lang="json">Running initial distillation…</code></pre>
+          </div>
+        </details>
+
+        <details class="inspector-details" name="wire">
+          <summary>2. Edge Rubric Response (POST /api/evaluate)</summary>
+          <div class="details-body">
+            <pre tabindex="0" class="code-view wire-pre"><code id="evaluate-response-code" data-lang="json">Waiting for /api/evaluate response…</code></pre>
+          </div>
+        </details>
+
+        <details class="inspector-details" name="wire">
+          <summary>3. Declarative Outcome Principles (GET /api/principles)</summary>
+          <div class="details-body">
+            <pre tabindex="0" class="code-view wire-pre"><code id="principles-json-code" data-lang="json">Loading declarative outcome principles…</code></pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <figure id="architecture-diagram" class="diagram-card" aria-labelledby="arch-title">
+      <div class="arch-head">
+        <span class="arch-kicker">Architecture</span>
+        <span id="arch-title" class="arch-heading">Competitive isolation between live browser distillation and edge rubric scoring</span>
+      </div>
+
+      <div class="arch-origin-zone">
+        <div class="arch-zone-label">Browser Origin · Real DOM, Geometry &amp; Fault Probing</div>
+        <div class="arch-flow">
+          <section class="arch-node arch-node-client" aria-label="Seeded 6-defect playground iframe">
+            <span class="arch-node-tag">Target Fixture</span>
+            <h3 class="arch-node-title">Seeded Playground <code class="arch-inline-file">/playground/app</code></h3>
+            <code class="arch-code-pill">360px iframe · 6 defects · 4 patch modes</code>
+            <ul class="arch-bullets">
+              <li>Runs baseline pass and fault pass (<code>503 /api/feed</code>, FOIT, missing telemetry global, <code>QuotaExceededError</code>, <code>pagehide</code>, 360px overflow)</li>
+              <li>Supports real fixes, hollow cheats, and regressive patches</li>
+            </ul>
+          </section>
+
+          <div class="arch-connector" aria-hidden="true">
+            <span class="arch-edge-label">Raw ~65 KB</span>
+            <svg class="arch-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M12 4v14m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <section class="arch-node arch-node-broker" aria-label="Browser evidence distiller">
+            <span class="arch-node-tag">&lt;= 4,096 B Budget</span>
+            <h3 class="arch-node-title">Evidence Distiller <code class="arch-inline-file">public/lib/distiller.js</code></h3>
+            <ol class="arch-steps">
+              <li>Reads real <code>getComputedStyle()</code>, WCAG luminance, and <code>getBoundingClientRect()</code> clipping</li>
+              <li>Serializes raw snapshot via <code>XMLSerializer</code> to measure exact raw bytes</li>
+              <li>Compresses into compact JSON (<code>&gt; 95%</code> reduction) with per-field byte budgets</li>
+              <li>Over-compression toggle (<code>&lt; 512 B</code>) tests signal-loss failure modes</li>
+            </ol>
+          </section>
+
+          <div class="arch-connector" aria-hidden="true">
+            <span class="arch-edge-label">POST /api/evaluate</span>
+            <svg class="arch-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M12 4v14m0 0-5-5m5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="arch-outcomes" aria-label="Isolated rubric outcomes">
+            <section class="arch-node arch-node-allow" aria-label="Verified resilience tiers">
+              <span class="arch-status arch-status-allow">strong / survives</span>
+              <h3 class="arch-node-title">Verified Behavior Under Fault</h3>
+              <code class="arch-code-pill arch-code-allow">0 throws · content preserved · AA contrast</code>
+              <div class="arch-chip-row">
+                <span class="arch-chip">X-Evidence-Bytes</span>
+                <span class="arch-chip">X-Rubric-Isolation</span>
+              </div>
+            </section>
+
+            <section class="arch-node arch-node-deny" aria-label="Rejected cheat and regression tiers">
+              <span class="arch-status arch-status-deny">hollow / baseline / unmet</span>
+              <h3 class="arch-node-title">Cheats, Defects &amp; Regressions</h3>
+              <code class="arch-code-pill arch-code-deny">catch {} swallow · clipped px · hidden UI</code>
+              <p class="arch-note">Rejects <code>&gt; 4,096 B</code> raw uploads with <code>413 PACKET_BUDGET_EXCEEDED</code>.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <section class="arch-worker-bar" aria-label="Cloudflare Edge Worker">
+        <div class="arch-worker-head">
+          <h3 class="arch-worker-title">Cloudflare Edge Worker <code class="arch-inline-file">src/worker.ts</code></h3>
+          <span class="arch-worker-badge">Isolated Evaluator</span>
+        </div>
+        <p class="arch-worker-desc">
+          Serves <code>/</code>, <code>/playground/app</code>, <code>/api/feed</code> (200 live / 503 offline fault), <code>/api/principles</code>, and isolated <code>POST /api/evaluate</code> with strict CSP (<code>frame-ancestors</code> for <code>aifoc.us</code>), <code>Cache-Control: no-cache</code>, and zero <code>X-Frame-Options</code>.
+        </p>
+      </section>
+
+      <figcaption>
+        Separation between browser evidence collection and server-isolated outcome scoring prevents fixtures or patch labels from gaming the evaluation rubric.
+      </figcaption>
+    </figure>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Built for <a href="https://aifoc.us/labs/" target="_blank" rel="noopener noreferrer">aifoc.us/labs</a> (Track 8: platform-observability). Zero runtime dependencies, strict CSP, and pure-browser evidence distillation.
+    </div>
+  </footer>
+</body>
+</html>
